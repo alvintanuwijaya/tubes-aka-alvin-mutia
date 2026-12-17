@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisis Kompleksitas Algoritma - Permutasi Itinerary Wisata</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Analisis Kompleksitas Algoritma: Pembangkitan Permutasi Itinerary Wisata</h1>
+            <p>Studi Kasus: Menghitung Seluruh Kemungkinan Susunan Jadwal Kunjungan Destinasi Wisata Indonesia (Kompleksitas Teoretis O(n!))</p>
+        </header>
+
+        <div class="card">
+            <h2>1. Konfigurasi Pengujian Algoritma (Pemilihan Metode dan Ukuran Masukan)</h2>
+            <div class="info-panel">
+                Penjelasan Sistem: Program mengambil N destinasi wisata dari dataset pariwisata sesuai kota yang dipilih, kemudian membangkitkan seluruh N! kemungkinan urutan kunjungan menggunakan Algoritma Heap secara Iteratif dan Rekursif. Batas ukuran masukan N diatur antara 1 hingga 11 destinasi (11! = 39.916.800 susunan jadwal) agar pertumbuhan faktorial terukur dengan jelas tanpa membebani memori sistem secara berlebihan.
+            </div>
+            <form method="POST" action="/">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="kota">Kota Tujuan Wisata:</label>
+                        <select name="kota" id="kota">
+                            <option value="Bandung" {{if eq .KotaDipilih "Bandung"}}selected{{end}}>Bandung</option>
+                            <option value="Jakarta" {{if eq .KotaDipilih "Jakarta"}}selected{{end}}>Jakarta</option>
+                            <option value="Yogyakarta" {{if eq .KotaDipilih "Yogyakarta"}}selected{{end}}>Yogyakarta</option>
+                            <option value="Semarang" {{if eq .KotaDipilih "Semarang"}}selected{{end}}>Semarang</option>
+                            <option value="Surabaya" {{if eq .KotaDipilih "Surabaya"}}selected{{end}}>Surabaya</option>
+                            <option value="Semua" {{if eq .KotaDipilih "Semua"}}selected{{end}}>Semua Kota (Campuran)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="mode">Pilihan Pendekatan Algoritma:</label>
+                        <select name="mode" id="mode">
+                            <option value="keduanya" {{if eq .ModeDipilih "keduanya"}}selected{{end}}>Keduanya (Iteratif dan Rekursif Bersamaan)</option>
+                            <option value="iteratif" {{if eq .ModeDipilih "iteratif"}}selected{{end}}>Iteratif Saja</option>
+                            <option value="rekursif" {{if eq .ModeDipilih "rekursif"}}selected{{end}}>Rekursif Saja</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ukuran">Ukuran Masukan N (1 - 11 Destinasi):</label>
+                        <input type="number" name="ukuran" id="ukuran" min="1" max="11" value="{{.UkuranDipilih}}" required>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button type="submit" name="aksi" value="tunggal" class="btn-primary">Jalankan Pengujian Tunggal (N)</button>
+                    <button type="submit" name="aksi" value="batch" class="btn-secondary">Jalankan Uji Bertahap (1 sampai N)</button>
+                    <button type="submit" name="aksi" value="reset" class="btn-danger">Reset Riwayat Pengujian</button>
+                </div>
+            </form>
+        </div>
+
+        {{if .RiwayatUji}}
+        <div class="card">
+            <h2>2. Tabel Perbandingan Running Time Iteratif vs Rekursif</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Uji Ke</th>
+                        <th>Kota</th>
+                        <th>Metode</th>
+                        <th>Ukuran Input (N)</th>
+                        <th>Jumlah Susunan (N!)</th>
+                        <th>Waktu Iteratif (ns)</th>
+                        <th>Waktu Rekursif (ns)</th>
+                        <th>Waktu Iteratif (ms)</th>
+                        <th>Waktu Rekursif (ms)</th>
+                        <th>Kelas Kompleksitas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range $index, $item := .RiwayatUji}}
+                    <tr>
+                        <td>{{$index}}</td>
+                        <td>{{$item.Kota}}</td>
+                        <td>{{$item.ModeUji}}</td>
+                        <td>{{$item.UkuranInput}}</td>
+                        <td>{{$item.TotalPermutasi}}</td>
+                        <td>{{if gt $item.WaktuIteratifNs 0}}{{$item.WaktuIteratifNs}} ns{{else}}-{{end}}</td>
+                        <td>{{if gt $item.WaktuRekursifNs 0}}{{$item.WaktuRekursifNs}} ns{{else}}-{{end}}</td>
+                        <td>{{if gt $item.WaktuIteratifNs 0}}{{$item.WaktuIteratifMs}} ms{{else}}-{{end}}</td>
+                        <td>{{if gt $item.WaktuRekursifNs 0}}{{$item.WaktuRekursifMs}} ms{{else}}-{{end}}</td>
+                        <td>O(n!)</td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>3. Visualisasi Grafik Perbandingan Running Time (Skala Proporsional)</h2>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-box legend-iteratif"></div>
+                    <span>Algoritma Permutasi Iteratif (Nanodetik)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box legend-rekursif"></div>
+                    <span>Algoritma Permutasi Rekursif (Nanodetik)</span>
+                </div>
+            </div>
+            <div class="chart-container">
+                {{range .RiwayatUji}}
+                <div class="chart-group">
+                    <div class="bars">
+                        {{if gt .WaktuIteratifNs 0}}
+                        <div class="bar bar-iteratif" style="height: {{.PersenIteratif}}%;">
+                            <span class="bar-label">{{.WaktuIteratifNs}}</span>
+                        </div>
+                        {{end}}
+                        {{if gt .WaktuRekursifNs 0}}
+                        <div class="bar bar-rekursif" style="height: {{.PersenRekursif}}%;">
+                            <span class="bar-label">{{.WaktuRekursifNs}}</span>
+                        </div>
+                        {{end}}
+                    </div>
+                    <div class="x-axis-label">N = {{.UkuranInput}}</div>
+                    <div class="x-axis-sub">{{.TotalPermutasi}} rute</div>
+                </div>
+                {{end}}
+            </div>
+        </div>
+        {{end}}
+
+        {{if .AdaHasil}}
+        <div class="card">
+            <h2>4. Daftar {{.UkuranDipilih}} Destinasi Wisata Terpilih (Kota: {{.KotaDipilih}})</h2>
+            <div class="scroll-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID Tempat</th>
+                            <th>Nama Destinasi Wisata</th>
+                            <th>Kategori</th>
+                            <th>Kota</th>
+                            <th>Harga Tiket</th>
+                            <th>Estimasi Durasi</th>
+                            <th>Rating</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{range .DestinasiTerpilih}}
+                        <tr>
+                            <td>{{.PlaceID}}</td>
+                            <td>{{.PlaceName}}</td>
+                            <td>{{.Category}}</td>
+                            <td>{{.City}}</td>
+                            <td>Rp {{.Price}}</td>
+                            <td>{{.TimeMinutes}} menit</td>
+                            <td>{{.Rating}}</td>
+                        </tr>
+                        {{end}}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>5. Sampel Kemungkinan Susunan Jadwal Kunjungan (Menampilkan Maksimal 20 dari {{.TotalPermutasiAkhir}} Susunan)</h2>
+            <p class="ringkasan-bar">Setiap baris merepresentasikan satu permutasi urutan kunjungan yang valid untuk seluruh destinasi terpilih.</p>
+            <div class="scroll-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Urutan Jadwal Kunjungan (Itinerary)</th>
+                            <th>Total Biaya Tiket</th>
+                            <th>Total Durasi Kunjungan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{range .DaftarSampel}}
+                        <tr>
+                            <td>{{.Nomor}}</td>
+                            <td>{{.UrutanRute}}</td>
+                            <td>Rp {{.TotalHarga}}</td>
+                            <td>{{.TotalDurasi}} menit</td>
+                        </tr>
+                        {{end}}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {{end}}
+    </div>
+</body>
+</html>

@@ -1,0 +1,270 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #f1f5f9;
+    color: #1e293b;
+    line-height: 1.6;
+    padding: 24px;
+}
+
+.container {
+    max-width: 1150px;
+    margin: 0 auto;
+}
+
+header {
+    background-color: #0f172a;
+    color: #ffffff;
+    padding: 28px 32px;
+    border-radius: 10px;
+    margin-bottom: 24px;
+}
+
+header h1 {
+    font-size: 23px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+header p {
+    font-size: 14px;
+    color: #cbd5e1;
+}
+
+.card {
+    background-color: #ffffff;
+    padding: 24px 28px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    margin-bottom: 24px;
+}
+
+.card h2 {
+    font-size: 17px;
+    font-weight: 600;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+    color: #0f172a;
+}
+
+.info-panel {
+    background-color: #f8fafc;
+    border-left: 4px solid #2563eb;
+    padding: 12px 16px;
+    border-radius: 4px;
+    font-size: 13px;
+    color: #334155;
+    margin-bottom: 20px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #334155;
+}
+
+.form-group select,
+.form-group input {
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+    background-color: #ffffff;
+    color: #0f172a;
+}
+
+.btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+button {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background-color: #2563eb;
+    color: #ffffff;
+}
+
+.btn-primary:hover {
+    background-color: #1d4ed8;
+}
+
+.btn-secondary {
+    background-color: #0d9488;
+    color: #ffffff;
+}
+
+.btn-secondary:hover {
+    background-color: #0f766e;
+}
+
+.btn-danger {
+    background-color: #dc2626;
+    color: #ffffff;
+}
+
+.btn-danger:hover {
+    background-color: #b91c1c;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+}
+
+th,
+td {
+    padding: 11px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 13px;
+}
+
+th {
+    background-color: #f8fafc;
+    color: #334155;
+    font-weight: 600;
+}
+
+tr:hover {
+    background-color: #f8fafc;
+}
+
+.legend {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: #334155;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.legend-box {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+}
+
+.legend-iteratif {
+    background-color: #16a34a;
+}
+
+.legend-rekursif {
+    background-color: #ea580c;
+}
+
+.chart-container {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    height: 310px;
+    padding: 28px 16px 12px 16px;
+    border-bottom: 2px solid #64748b;
+    border-left: 2px solid #64748b;
+    background-color: #f8fafc;
+    overflow-x: auto;
+    gap: 28px;
+}
+
+.chart-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+    min-width: 105px;
+}
+
+.bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    height: 230px;
+    width: 100%;
+    justify-content: center;
+}
+
+.bar {
+    width: 30px;
+    border-radius: 4px 4px 0 0;
+    position: relative;
+    min-height: 2px;
+}
+
+.bar-iteratif {
+    background-color: #16a34a;
+}
+
+.bar-rekursif {
+    background-color: #ea580c;
+}
+
+.bar-label {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    font-weight: 600;
+    color: #1e293b;
+    white-space: nowrap;
+}
+
+.x-axis-label {
+    margin-top: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+    text-align: center;
+}
+
+.x-axis-sub {
+    font-size: 11px;
+    color: #64748b;
+}
+
+.scroll-table {
+    max-height: 280px;
+    overflow-y: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+}
+
+.ringkasan-bar {
+    font-size: 13px;
+    color: #475569;
+    margin-bottom: 12px;
+}
