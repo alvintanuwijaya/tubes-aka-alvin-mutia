@@ -1,15 +1,5 @@
 package main
-
-import (
-	"encoding/csv"
-	"fmt"
-	"html/template"
-	"net/http"
-	"os"
-	"strconv"
-	"strings"
-	"time"
-)
+import "fmt"
 
 type Destinasi struct {
 	PlaceID     string
@@ -28,229 +18,181 @@ type JadwalSampel struct {
 	TotalDurasi int
 }
 
-type HasilUji struct {
-	Kota             string
-	ModeUji          string
-	UkuranInput      int
-	TotalPermutasi   int64
-	WaktuIteratifNs  int64
-	WaktuRekursifNs  int64
-	WaktuIteratifMs  string
-	WaktuRekursifMs  string
-	PersenIteratif   float64
-	PersenRekursif   float64
-}
-
-type PageData struct {
-	KotaDipilih      string
-	ModeDipilih      string
-	UkuranDipilih    int
-	RiwayatUji       []HasilUji
-	DestinasiTerpilih []Destinasi
-	DaftarSampel     []JadwalSampel
-	AdaHasil         bool
-	TotalPermutasiAkhir int64
-}
-
-var datasetGlobal []Destinasi
-var riwayatGlobal []HasilUji
-
-func muatDataset(namaFile string) {
-	var file *os.File
-	var err error
-	file, err = os.Open(namaFile)
-	if err != nil {
-		fmt.Println("Gagal membuka file dataset:", err)
-		return
-	}
-	defer file.Close()
-
-	var reader *csv.Reader = csv.NewReader(file)
-	var records [][]string
-	records, err = reader.ReadAll()
-	if err != nil {
-		fmt.Println("Gagal membaca isi CSV:", err)
-		return
-	}
-
-	var i int = 1
-	for i < len(records) {
-		if len(records[i]) >= 8 {
-			var harga int
-			harga, _ = strconv.Atoi(strings.TrimSpace(records[i][5]))
-
-			var durasiFloat float64
-			durasiFloat, _ = strconv.ParseFloat(strings.TrimSpace(records[i][7]), 64)
-			var durasi int = int(durasiFloat)
-			if durasi <= 0 {
-				durasi = 60
-			}
-
-			var item Destinasi
-			item.PlaceID = strings.TrimSpace(records[i][0])
-			item.PlaceName = strings.TrimSpace(records[i][1])
-			item.Category = strings.TrimSpace(records[i][3])
-			item.City = strings.TrimSpace(records[i][4])
-			item.Price = harga
-			item.Rating = strings.TrimSpace(records[i][6])
-			item.TimeMinutes = durasi
-			datasetGlobal = append(datasetGlobal, item)
-		}
-		i = i + 1
-	}
+var datasetGlobal = []Destinasi{
+	{"1", "Monumen Nasional", "Budaya", "Jakarta", 20000, "4.6", 90},
+	{"2", "Kota Tua", "Budaya", "Jakarta", 0, "4.5", 120},
+	{"3", "Taman Impian Jaya Ancol", "Taman Hiburan", "Jakarta", 25000, "4.5", 180},
+	{"4", "TMII", "Budaya", "Jakarta", 25000, "4.5", 180},
+	{"5", "Ragunan", "Cagar Alam", "Jakarta", 4000, "4.5", 150},
 }
 
 func ambilDestinasiUji(kota string, jumlahN int) []Destinasi {
-	var kandidat []Destinasi
-	var i int = 0
-	for i < len(datasetGlobal) {
-		if kota == "Semua" || strings.EqualFold(datasetGlobal[i].City, kota) == true {
+	var kandidat, hasil []Destinasi
+	var i, k int
+
+	for i = 0; i < len(datasetGlobal); i++ {
+		if kota == "Semua" || datasetGlobal[i].City == kota {
 			kandidat = append(kandidat, datasetGlobal[i])
 		}
-		i = i + 1
 	}
-
 	if len(kandidat) == 0 {
 		kandidat = datasetGlobal
 	}
 
-	var hasil []Destinasi
-	var k int = 0
-	for k < jumlahN && len(kandidat) > 0 {
+	for k = 0; k < jumlahN && len(kandidat) > 0; k++ {
 		hasil = append(hasil, kandidat[k%len(kandidat)])
-		k = k + 1
 	}
 	return hasil
 }
 
-func permutasiIteratif(arr []Destinasi, n int, batasSampel int) (int64, [][]Destinasi) {
-	var hitung int64 = 0
+func permutasiIteratif(data []Destinasi, batasSampel int) (int64, int64, [][]Destinasi) {
+	var n, i int
+	var hitung, jumlahSwap int64
+	var arr, salinan []Destinasi
+	var c []int
 	var sampel [][]Destinasi
+	var simpan func()
 
-	if n <= 0 {
-		return hitung, sampel
+	n = len(data)
+	if n == 0 {
+		return 0, 0, nil
 	}
 
-	var c []int = make([]int, n)
-	var i int = 0
-	for i < n {
-		c[i] = 0
-		i = i + 1
+	arr = make([]Destinasi, n)
+	copy(arr, data)
+	c = make([]int, n)
+
+	simpan = func() {
+		hitung++
+		if len(sampel) < batasSampel {
+			salinan = make([]Destinasi, n)
+			copy(salinan, arr)
+			sampel = append(sampel, salinan)
+		}
 	}
 
-	hitung = hitung + 1
-	if len(sampel) < batasSampel {
-		var salinanAwal []Destinasi = make([]Destinasi, n)
-		copy(salinanAwal, arr)
-		sampel = append(sampel, salinanAwal)
-	}
-
+	simpan()
 	i = 0
 	for i < n {
 		if c[i] < i {
-			var temp Destinasi
 			if i%2 == 0 {
-				temp = arr[0]
-				arr[0] = arr[i]
-				arr[i] = temp
+				arr[0], arr[i] = arr[i], arr[0]
 			} else {
-				temp = arr[c[i]]
-				arr[c[i]] = arr[i]
-				arr[i] = temp
+				arr[c[i]], arr[i] = arr[i], arr[c[i]]
 			}
-
-			hitung = hitung + 1
-			if len(sampel) < batasSampel {
-				var salinan []Destinasi = make([]Destinasi, n)
-				copy(salinan, arr)
-				sampel = append(sampel, salinan)
-			}
-
-			c[i] = c[i] + 1
+			jumlahSwap++
+			simpan()
+			c[i]++
 			i = 0
 		} else {
 			c[i] = 0
-			i = i + 1
+			i++
 		}
 	}
-
-	return hitung, sampel
+	return hitung, jumlahSwap, sampel
 }
 
-func permutasiRekursif(arr []Destinasi, ukuran int, n int, hitung *int64, sampel *[][]Destinasi, batasSampel int) {
-	if ukuran == 1 {
-		*hitung = *hitung + 1
-		if len(*sampel) < batasSampel {
-			var salinan []Destinasi = make([]Destinasi, n)
-			copy(salinan, arr)
-			*sampel = append(*sampel, salinan)
-		}
-		return
+func permutasiRekursif(data []Destinasi, batasSampel int) (int64, int64, [][]Destinasi) {
+	var n int
+	var hitung, jumlahSwap int64
+	var arr []Destinasi
+	var sampel [][]Destinasi
+	var heap func(ukuran int)
+
+	n = len(data)
+	if n == 0 {
+		return 0, 0, nil
 	}
 
-	var i int = 0
-	for i < ukuran {
-		permutasiRekursif(arr, ukuran-1, n, hitung, sampel, batasSampel)
+	arr = make([]Destinasi, n)
+	copy(arr, data)
 
-		var temp Destinasi
-		if ukuran%2 == 1 {
-			temp = arr[0]
-			arr[0] = arr[ukuran-1]
-			arr[ukuran-1] = temp
-		} else {
-			temp = arr[i]
-			arr[i] = arr[ukuran-1]
-			arr[ukuran-1] = temp
+	heap = func(ukuran int) {
+		var i int
+		var salinan []Destinasi
+
+		if ukuran == 1 {
+			hitung++
+			if len(sampel) < batasSampel {
+				salinan = make([]Destinasi, n)
+				copy(salinan, arr)
+				sampel = append(sampel, salinan)
+			}
+			return
 		}
-		i = i + 1
+
+		heap(ukuran - 1)
+		for i = 0; i < ukuran-1; i++ {
+			if ukuran%2 == 0 {
+				arr[i], arr[ukuran-1] = arr[ukuran-1], arr[i]
+			} else {
+				arr[0], arr[ukuran-1] = arr[ukuran-1], arr[0]
+			}
+			jumlahSwap++
+			heap(ukuran - 1)
+		}
 	}
+
+	heap(n)
+	return hitung, jumlahSwap, sampel
 }
 
-func formatSampelJadwal(rawSampel [][]Destinasi) []JadwalSampel {
+func formatSampelJadwal(raw [][]Destinasi) []JadwalSampel {
 	var hasil []JadwalSampel
-	var i int = 0
-	for i < len(rawSampel) {
-		var namaTempat []string
-		var totalHarga int = 0
-		var totalDurasi int = 0
-		var j int = 0
-		for j < len(rawSampel[i]) {
-			namaTempat = append(namaTempat, rawSampel[i][j].PlaceName)
-			totalHarga = totalHarga + rawSampel[i][j].Price
-			totalDurasi = totalDurasi + rawSampel[i][j].TimeMinutes
-			j = j + 1
-		}
+	var i, j, totalHarga, totalDurasi int
+	var rute string
+	var item JadwalSampel
 
-		var item JadwalSampel
-		item.Nomor = i + 1
-		item.UrutanRute = strings.Join(namaTempat, " -> ")
-		item.TotalHarga = totalHarga
-		item.TotalDurasi = totalDurasi
+	hasil = make([]JadwalSampel, 0, len(raw))
+	for i = 0; i < len(raw); i++ {
+		rute = ""
+		totalHarga = 0
+		totalDurasi = 0
+		for j = 0; j < len(raw[i]); j++ {
+			if j > 0 {
+				rute += " -> "
+			}
+			rute += raw[i][j].PlaceName
+			totalHarga += raw[i][j].Price
+			totalDurasi += raw[i][j].TimeMinutes
+		}
+		item = JadwalSampel{
+			Nomor:       i + 1,
+			UrutanRute:  rute,
+			TotalHarga:  totalHarga,
+			TotalDurasi: totalDurasi,
+		}
 		hasil = append(hasil, item)
-		i = i + 1
 	}
 	return hasil
 }
 
-func perbaruiSkalaGrafik() {
-	var maksWaktu int64 = 1
-	var i int = 0
-	for i < len(riwayatGlobal) {
-		if riwayatGlobal[i].WaktuIteratifNs > maksWaktu {
-			maksWaktu = riwayatGlobal[i].WaktuIteratifNs
-		}
-		if riwayatGlobal[i].WaktuRekursifNs > maksWaktu {
-			maksWaktu = riwayatGlobal[i].WaktuRekursifNs
-		}
-		i = i + 1
-	}
+func main() {
+	var n, batasSampel, i int
+	var data []Destinasi
+	var totIter, swapIter, totRek, swapRek int64
+	var rawIter [][]Destinasi
+	var daftarSampel []JadwalSampel
 
-	var j int = 0
-	for j < len(riwayatGlobal) {
-		if riwayatGlobal[j].WaktuIteratifNs > 0 {
-			riwayatGlobal[j].PersenIteratif = (float64(riwayatGlobal[j].WaktuIteratifNs) / float64(maksWaktu)) * 100.0
-			if riwayatGlobal[j].PersenIteratif < 3.0 {
-				riwayatGlobal[j].PersenIteratif = 3.0
-			}
-		} else {
-			riwayatGlobal
+	n = 4
+	batasSampel = 5
+	data = ambilDestinasiUji("Jakarta", n)
+
+	totIter, swapIter, rawIter = permutasiIteratif(data, batasSampel)
+	totRek, swapRek, _ = permutasiRekursif(data, batasSampel)
+
+	fmt.Printf("Jumlah destinasi (n): %d\n", n)
+	fmt.Printf("Iteratif -> %d permutasi, %d swap\n", totIter, swapIter)
+	fmt.Printf("Rekursif -> %d permutasi, %d swap\n\n", totRek, swapRek)
+
+	fmt.Println("Contoh urutan jadwal:")
+	daftarSampel = formatSampelJadwal(rawIter)
+	for i = 0; i < len(daftarSampel); i++ {
+		fmt.Printf("%d. %s | Rp%d | %d menit\n",
+			daftarSampel[i].Nomor,
+			daftarSampel[i].UrutanRute,
+			daftarSampel[i].TotalHarga,
+			daftarSampel[i].TotalDurasi,
+		)
+	}
+}
